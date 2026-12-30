@@ -75,6 +75,7 @@ mk("SJ-43516-SMT-TR",[("1","SLEEVE",P),("4","RING2",P)],[("2","TIP",P),("5","TIP
 _o="NC(GND) C2N C2P C1P C1N VBAT NC VSS VDD BS0 BS1 BS2 CS# RES# D/C# R/W# E/RD# D0/SCLK D1/SDIN D2 D3 D4 D5 D6 D7 IREF VCOMH VCC VLSS NC(GND)".split()
 mk("WEO012864DWPP3N00006",[(str(i+1),_o[i],P) for i in range(15)],[(str(i+1),_o[i],P) for i in range(15,30)],12.7)
 mk("SWT0005-015516SSA",[("1","1",P)],[("2","2",P),("SH","TABS",P)],7.62)
+mk("TPS22919DCKR",[("1","IN",PI),("3","ON",I)],[("6","VOUT",PO),("5","QOD",P),("2","GND",PI),("4","NC",NC)],7.62)
 mk("Battery_Pads",[("1","BAT+",P),("2","BAT-",P)],[],7.62)
 
 STD = {k: std(*k.split(":")) for k in ("Device:R","Device:C","Device:L","Device:Crystal_GND24","Device:Thermistor_NTC","Device:NetTie_2","Device:D_TVS","Connector:TestPoint","power:GND","power:PWR_FLAG")}
@@ -169,12 +170,14 @@ for k,(net) in enumerate(("VBUS","SYS","3V3","1V8","GND")): p.tp(f"TP{k+1}",net,
 # ===== 2. Processor =====
 m = Sheet("Mcu", "mcu.kicad_sch", "ESP32-S3-PICO-1")
 m.ic("U1","ESP32-S3-PICO-1-N8R8",150,90,{**{k:"3V3" for k in ("2","3","20","46","55","56")},"57":"GND","4":"ESP_EN","5":"BTN_PLAY","6":"SD_D3","7":"I2C_SDA","8":"CHG_STAT2","9":"BAT_SENSE","10":"I2S_BCLK","11":"I2S_WS","12":"I2S_DOUT","13":"SD_D1","14":"OLED_DC","15":"OLED_CS","16":"OLED_MOSI","17":"OLED_SCK","18":"OLED_RES","19":"SD_D2","1":None,
- "21":"BTN_PREV","22":"BTN_NEXT","23":"BTN_VOLUP","24":"BTN_VOLDN","25":"USB_DM","26":"USB_DP","27":"SD_DET","43":"DAC_RESET","44":"SD_CLK_MCU","45":"SD_CMD","47":"SD_D0","48":"DAC_INT","49":"UART_TX","50":"CHG_STAT1","51":"I2S_DIR","52":"PWR_MODE","37":"AUD_EN","36":"I2C_SCL",
+ "21":"BTN_PREV","22":"BTN_NEXT","23":"BTN_VOLUP","24":"BTN_VOLDN","25":"USB_DM","26":"USB_DP","27":"SD_DET","43":"DAC_RESET","44":"SD_CLK_MCU","45":"SD_CMD","47":"SD_D0","48":"SD_PWR_EN","49":"DAC_INT","50":"CHG_STAT1","51":"I2S_DIR","52":"PWR_MODE","37":"AUD_EN","36":"I2C_SCL",
  **{k:None for k in ("28","29","38","39","40","41","42","30","31","32","33","34","35","53","54")}},"TinyDAP:ESP32-S3-PICO-1")
-m.text("Pins match the breadboard for the SD card, display, I2S and the other four buttons.\nPLAY moved from GPIO4 to GPIO0: hold it during a reset to force USB download mode.\nGPIO45 and GPIO46 must be low at reset. R20 and R9 pull them low.\nNo antenna: LNA_IN is left open and the radio stays off.",225,30)
+m.text("Pins match the breadboard for the SD card, display, I2S and the other four buttons.\nPLAY moved from GPIO4 to GPIO0: hold it during a reset to force USB download mode.\nGPIO45 and GPIO46 must be low at reset. R20 and R9 pull them low.\nNo antenna: LNA_IN is left open and the radio stays off.\nPower off = deep sleep. Hold PLAY to turn off, press PLAY to wake (GPIO0 can wake it).\nBefore sleep: AUD_EN, SD_PWR_EN and PWR_MODE low, display off, all SD pins low or floating.\nTP8 also carries the ESP32 boot log. DAC_INT is open-drain and quiet then.",225,30)
 m.row(30,180,[("C11","22uF 6.3V X5R","3V3","GND","0603"),("C12","1uF","3V3","GND"),("C13","100nF","3V3","GND"),("C14","100nF","3V3","GND"),("C15","100nF","3V3","GND"),("C16","100nF","3V3","GND")])
+m.text("SW6: reset, pressed through a pinhole in the case.",225,196)
+m.ic("SW6","SWT0005-015516SSA",262,214,n(_1="ESP_EN",_2="GND",SH="GND"),"TinyDAP:SWT0005")
 m.row(30,215,[("R10","10k","3V3","ESP_EN"),("C17","1uF","ESP_EN","GND"),("R11","10k","3V3","BTN_PLAY")])
-for k,net in enumerate(("ESP_EN","BTN_PLAY","UART_TX")): m.tp(f"TP{k+6}",net,130+k*26,214)
+for k,net in enumerate(("ESP_EN","BTN_PLAY","DAC_INT")): m.tp(f"TP{k+6}",net,130+k*26,214)
 # ===== 3. Audio =====
 a = Sheet("Audio", "audio.kicad_sch", "CS43131 headphone DAC")
 a.ic("U2","CS43131-CNZ",190,72,{"31":"1V8","4":"1V8","7":"1V8","25":"1V8","26":"SYS","37":"XTI","36":"XTO","33":"DAC_CLKOUT","34":"DAC_SCLK","38":"DAC_LRCK","2":"DAC_SDIN","32":None,"29":None,"40":None,"39":"DAC_SDA","1":"DAC_SCL","30":"GND","28":"DAC_RESET","27":"DAC_INT",
@@ -219,9 +222,13 @@ i.ic("J4","WEO012864DWPP3N00006",80,60,{str(k):v for k,v in nets.items()},"TinyD
 i.row(24,112,[("C40","1uF 10V X5R","OLED_C1P","OLED_C1N"),("C41","1uF 10V X5R","OLED_C2P","OLED_C2N"),("C42","2.2uF 16V X5R","OLED_VCC","GND","0603"),("C43","2.2uF 16V X5R","OLED_VCOMH","GND","0603")])
 i.row(24,146,[("C44","1uF","3V3","GND"),("C45","1uF","3V3","GND"),("R22","150k 1%","OLED_IREF","GND"),("R23","100k","OLED_RES","GND")])
 i.text("microSD (4-bit wiring; firmware uses 1-bit until that fault is solved)",205,18)
-i.ic("J3","MEM2075-00-140-01-A",265,50,n(_4="3V3",_6="GND",SH="GND",_5="SD_CLK",_3="SD_CMD",_7="SD_D0",_8="SD_D1",_1="SD_D2",_2="SD_D3",CD="SD_DET"),"TinyDAP:MEM2075-00-140-01-A")
-i.row(205,96,[("R24","10k","3V3","SD_CMD"),("R25","10k","3V3","SD_D0"),("R26","10k","3V3","SD_D1"),("R27","10k","3V3","SD_D2"),("R28","10k","3V3","SD_D3"),("R29","10k","3V3","SD_DET")])
-i.row(205,130,[("R30","22R","SD_CLK_MCU","SD_CLK"),("C46","10uF 6.3V X5R","3V3","GND","0603"),("C47","100nF","3V3","GND")])
+i.ic("J3","MEM2075-00-140-01-A",265,50,n(_4="SD_3V3",_6="GND",SH="GND",_5="SD_CLK",_3="SD_CMD",_7="SD_D0",_8="SD_D1",_1="SD_D2",_2="SD_D3",CD="SD_DET"),"TinyDAP:MEM2075-00-140-01-A")
+i.row(205,96,[("R24","10k","SD_3V3","SD_CMD"),("R25","10k","SD_3V3","SD_D0"),("R26","10k","SD_3V3","SD_D1"),("R27","10k","SD_3V3","SD_D2"),("R28","10k","SD_3V3","SD_D3"),("R29","10k","SD_3V3","SD_DET")])
+i.row(205,130,[("R30","22R","SD_CLK_MCU","SD_CLK"),("C46","10uF 6.3V X5R","SD_3V3","GND","0603"),("C47","100nF","SD_3V3","GND")])
+i.text("SD power switch: off when SD_PWR_EN is low.\nAll card pull-ups use SD_3V3, so they can't feed\nthe card or drain the battery while it is off.",310,18)
+i.ic("U8","TPS22919DCKR",350,50,n(_1="3V3",_3="SD_PWR_EN",_6="SD_3V3",_5="SD_3V3",_2="GND",_4=None),"Package_TO_SOT_SMD:SOT-363_SC-70-6")
+i.row(300,130,[("C48","1uF 10V X5R","3V3","GND"),("R31","100k","SD_PWR_EN","GND")])
+i.tp("TP13","SD_3V3",372,130)
 i.text("Buttons: press connects to ground. PLAY has its pull-up on the processor sheet; the rest use the ESP32's own.",20,178)
 for k,(r,net) in enumerate((("SW1","BTN_PREV"),("SW2","BTN_PLAY"),("SW3","BTN_NEXT"),("SW4","BTN_VOLDN"),("SW5","BTN_VOLUP"))):
     i.ic(r,"SWT0005-015516SSA",52+k*72,204,n(_1=net,_2="GND",SH="GND"),"TinyDAP:SWT0005")

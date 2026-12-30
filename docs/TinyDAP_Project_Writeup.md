@@ -6,7 +6,7 @@
 schematic is drawn but not reviewed or laid out
 ([hardware/rev-a](../hardware/rev-a/README.md)).
 Measurements: [Stage0_Findings.md](Stage0_Findings.md)\
-**Revision:** v13, 2026-12-30 (see Revision history at the end)\
+**Revision:** v14, 2026-12-30 (see Revision history at the end)\
 **Primary goal:** Build a very small battery-powered digital audio
 player capable of true local lossless playback from microSD, with a
 monochrome OLED, physical controls, high-quality wired headphone output,
@@ -1805,6 +1805,8 @@ is rock solid, the hardware can be condensed confidently.
 -   LiPo power
 -   Four-layer final PCB
 -   Wired only, no antenna, in Rev A
+-   Hold PLAY for power-off, a pinhole reset button, and SD card power
+    cut when off (TPS22919)
 -   CS43131 QFN, TPS7A2018, SN74AXC4T774 and PCA9306 in Rev A
 
 ### Still under evaluation
@@ -1916,6 +1918,9 @@ is the main cost.
 
 ## Revision history
 
+-   **v14 (2026-12-30):** Power control decided (§30): hold PLAY for off
+    (deep sleep), pinhole reset button, and a TPS22919 that cuts SD card
+    power when off.
 -   **v13 (2026-12-30):** Rev A is wired only, with no antenna (§12). The
     separate CS43131 carrier is skipped and Rev A goes straight to a
     production board (§23). 1.8 V regulator, level shifters and audio

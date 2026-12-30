@@ -47,7 +47,7 @@ real board.
 ## Schematic
 
 [schematic.pdf](schematic.pdf), or open `kicad/tinydap-rev-a.kicad_sch`. Four
-sheets, 112 parts including 12 test points. KiCad's electrical check gives
+sheets, 117 parts including 13 test points. KiCad's electrical check gives
 0 errors and 1 warning (an unused level-shifter input tied to ground on
 purpose). That check only finds wiring mistakes, not wrong values.
 
@@ -61,16 +61,23 @@ in KiCad.
 | DAC drives the I2S clocks | They come from the crystal beside it. A pin can switch to the ESP32 driving |
 | Crystal: NDK NX2016SA 22.5792M EXS00A-CS09116 | On Cirrus's supported list. The DAC's PLL makes 24.576 MHz for 48/96 kHz |
 | PLAY is on GPIO0, not GPIO4 | Hold it during a reset to force USB download mode |
+| Hold PLAY about 2 s for off, press to wake | No extra space. Off means deep sleep, so a small drain remains |
+| Pinhole reset button SW6 | Restarts a frozen player. Same part as the other buttons |
+| TPS22919 cuts SD card power when off | An idle card can keep drawing power. Its pull-ups are cut too |
 | USBLC6-2P6, PESD5V0S1BL | Static protection for USB and headphones. Newly picked, not yet agreed |
 
 Firmware must: set the DAC's `HPDETECT_INV` = 1 (the jack switch opens when a
 plug goes in), hold the DAC in reset until 1.8 V is stable, and stop playback
-before the battery side drops under 3.3 V.
+before the battery side drops under 3.3 V. It must also turn SD power on before
+mounting the card, and implement hold-PLAY power-off (not written yet).
 
 Open points:
 
-- No power switch or reset button. If the firmware hangs, only its watchdog or
-  the reset test pad (TP6) can restart it.
+- Measure battery drain while off on a real board. Weeks to months is only an
+  estimate.
+- Check that waking with PLAY held never lands in USB download mode, since they
+  share GPIO0.
+- SW6 and its pinhole aren't in the board or case model yet.
 - RT1 has to touch the battery, so its spot depends on layout.
 - Someone experienced should review the charging, battery and audio sheets.
 - Part stock and order codes aren't checked yet.
