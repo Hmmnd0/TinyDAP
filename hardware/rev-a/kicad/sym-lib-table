@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "TinyDAP")(type "KiCad")(uri "${KIPRJMOD}/TinyDAP.kicad_sym")(options "")(descr "TinyDAP Rev A symbols"))
+)

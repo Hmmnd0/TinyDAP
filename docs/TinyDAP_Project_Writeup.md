@@ -2,10 +2,11 @@
 
 ## Project Design, Prototype Plan, Firmware Architecture, and PCB Roadmap
 
-**Status:** Stage 0 in progress. FLAC/WAV playback with an SD-card
-browser UI runs on the Cardputer-Adv; Stage 1 breadboard parts are next.
+**Status:** The Stage 1 breadboard plays music. The Rev A production
+schematic is drawn but not reviewed or laid out
+([hardware/rev-a](../hardware/rev-a/README.md)).
 Measurements: [Stage0_Findings.md](Stage0_Findings.md)\
-**Revision:** v12, 2026-10-09 (see Revision history at the end)\
+**Revision:** v13, 2026-12-30 (see Revision history at the end)\
 **Primary goal:** Build a very small battery-powered digital audio
 player capable of true local lossless playback from microSD, with a
 monochrome OLED, physical controls, high-quality wired headphone output,
@@ -620,15 +621,10 @@ handle Bluetooth codec/profile/radio work independently.
 
 Do not make Bluetooth audio a requirement for the first prototype.
 
-Instead:
-
--   Preserve spare I²S-capable GPIOs.
--   **Required:** expose the I²S output (BCLK, LRCK, DATA, plus MCLK if
-    used), 3.3 V, and GND on pads so a Bluetooth-audio module can be added
-    in Rev B without re-routing the ESP32 side. The firmware's audio
-    output already supports more than one sink.
--   Prove local wired playback first.
--   Add a Bluetooth-audio subsystem after the basic DAP is stable.
+**Decided 2026-12-30: Rev A is wired only.** It has no antenna, so Wi-Fi
+and Bluetooth LE are unavailable too. This replaces the earlier
+requirement for I²S expansion pads. A Bluetooth-audio module would be a
+new board revision.
 
 ### Wireless headphones in the meantime
 
@@ -1406,11 +1402,11 @@ are in [RevA_Parts_Pinouts.md](RevA_Parts_Pinouts.md).
   MCU                  ESP32-S3-PICO-1-N8R8   Main processor, Wi-Fi/BLE, USB,
                                               I²S, SDMMC
 
-  DAC/headphone        CS43131-CWZR           Final compact high-fidelity
+  DAC/headphone        CS43131-CNZ (Rev A)    High-fidelity
                                               DAC/headphone driver
 
-  Prototype-friendly   CS43131-CNZ            QFN alternative for
-  DAC package                                 carrier/prototype PCB
+  Smaller DAC option   CS43131-CWZR           WLCSP, possible later
+                                              revision
 
   OLED                 0.96" 128×64 SSD1306   User interface
                        bare COG OLED          
@@ -1431,11 +1427,14 @@ are in [RevA_Parts_Pinouts.md](RevA_Parts_Pinouts.md).
 
   Battery              400--600 mAh 1S LiPo   Portable power
 
-  Audio regulators     TBD low-noise 1.8 V    CS43131 supplies
-                       rail(s)                
+  Audio regulator      TI TPS7A2018           CS43131 1.8 V supplies
+                       (X2SON DQN)            
 
-  Level shifting       TBD part (required)    3.3 V ESP32 ↔ 1.8 V CS43131:
-                                              I²S, MCLK, I²C
+  Level shifting       TI SN74AXC4T774RSVR    I²S, 3.3 V ↔ 1.8 V
+                       TI PCA9306DQER         I²C, 3.3 V ↔ 1.8 V
+
+  Audio clock          22.5792 MHz crystal    At the CS43131; its PLL makes
+                                              24.576 MHz for 48/96 kHz
 
   ESD                  TBD                    USB/headphone/user-accessible
                                               protection
@@ -1522,6 +1521,11 @@ buttons, 4-bit SDMMC working, and no underruns under stress.
 
 ### Stage 2: CS43131 carrier
 
+**Skipped, decided 2026-12-30.** The first small Rev A batch does this job.
+The tradeoff: an audio or battery mistake costs a full board revision
+instead of a small carrier, so Rev A stays close to Cirrus's reference
+circuit and has test points. The steps below remain as the test list.
+
 Before putting the CS43131 on the final player PCB:
 
 1.  Use the 5 × 5 mm CS43131 QFN package.
@@ -1563,8 +1567,8 @@ charging noise.
 
 ### Stage 4: Rev A PCB
 
-Only after all previous blocks are proven should the complete player PCB
-be laid out.
+The complete player PCB goes straight from schematic to layout, then a
+small assembled batch. The Stage 2 and Stage 3 checks run on that batch.
 
 ------------------------------------------------------------------------
 
@@ -1657,13 +1661,9 @@ Suggested test pads:
 
 Earlier estimates evolved as the display dimensions became clearer.
 
-A realistic first custom PCB target is approximately:
-
-**32 × 27 mm PCB**
-
-Possible enclosure:
-
-**\~34 × 29 × 10 mm**
+The original \~34 × 29 × 10 mm case can't hold the parts. The current
+Rev A model is a **32.45 × 27 mm PCB** in a **36.8 × 30.6 × 17.3 mm**
+case, probably about 1 mm thicker once there is room for battery wires.
 
 The 0.96-inch OLED glass is one of the major footprint constraints, at
 roughly 26--27 mm wide.
@@ -1804,16 +1804,15 @@ is rock solid, the hardware can be condensed confidently.
 -   Physical buttons
 -   LiPo power
 -   Four-layer final PCB
+-   Wired only, no antenna, in Rev A
+-   CS43131 QFN, TPS7A2018, SN74AXC4T774 and PCA9306 in Rev A
 
 ### Still under evaluation
 
--   CS43131 WLCSP vs QFN in final hardware
 -   Exact OLED panel (Winstar WEO012864D is the representative candidate)
 -   Exact LiPo dimensions/capacity
--   Exact low-noise audio regulators
--   Exact level shifter
+-   USB and headphone static-protection parts
 -   Exact battery fuel gauge, if any
--   Bluetooth audio subsystem
 -   Final board dimensions
 
 ------------------------------------------------------------------------
@@ -1917,6 +1916,10 @@ is the main cost.
 
 ## Revision history
 
+-   **v13 (2026-12-30):** Rev A is wired only, with no antenna (§12). The
+    separate CS43131 carrier is skipped and Rev A goes straight to a
+    production board (§23). 1.8 V regulator, level shifters and audio
+    crystal chosen (§21). Size updated from the 3D model (§26).
 -   **v12 (2026-10-09):** §12: I²S expansion pads for a later
     Bluetooth-audio module are now a Rev A requirement; plug-in 3.5 mm
     transmitter recorded as the interim path for wireless headphones.

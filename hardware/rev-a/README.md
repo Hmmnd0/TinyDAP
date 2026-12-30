@@ -1,8 +1,8 @@
-# Rev A board and enclosure: placement study
+# Rev A board and enclosure
 
-**Not for manufacture.** This checks that the Rev A parts physically fit
-together. There is no schematic or routing yet, and several parts aren't
-chosen. Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
+**Not for manufacture.** The first full schematic is drawn. The board is
+still only a placement study: nothing is routed, and it doesn't match the
+schematic yet. Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
 
 ![Case with rulers, in millimetres](enclosure/tinydap.png)
 
@@ -35,15 +35,46 @@ That makes it 0.6 mm thicker.
 - When routing: keep layer 2 an unbroken ground plane.
 
 This is good practice, not proof. Noise can only be judged by measuring a
-real board (Stage 2 and Stage 3).
+real board.
 
 ## Other findings
 
 - **The write-up's ~34 x 29 x 10 mm case (section 26) can't hold the parts.**
-- **An antenna is missing from the BOM.** ESP32-S3-PICO-1 has none built in.
-  Space is reserved, but it is beside the DAC and above the battery. Expect
-  weak range, and test for radio noise in the audio.
+- No antenna: Rev A is wired only. The board file still shows the old antenna
+  space; it goes away in layout.
 - Jack and switch solder pads were trimmed at the board edge.
+
+## Schematic
+
+[schematic.pdf](schematic.pdf), or open `kicad/tinydap-rev-a.kicad_sch`. Four
+sheets, 112 parts including 12 test points. KiCad's electrical check gives
+0 errors and 1 warning (an unused level-shifter input tied to ground on
+purpose). That check only finds wiring mistakes, not wrong values.
+
+`generate_schematic.py` wrote it. Running it again overwrites any edits made
+in KiCad.
+
+| Choice | Why |
+|---|---|
+| Charge at 200 mA (R4 = 1.5k) | Half the capacity of a 400 mAh cell per hour. Check against the exact cell |
+| Battery temperature sensor RT1 | Charger stops when the battery is too hot or cold |
+| DAC drives the I2S clocks | They come from the crystal beside it. A pin can switch to the ESP32 driving |
+| Crystal: NDK NX2016SA 22.5792M EXS00A-CS09116 | On Cirrus's supported list. The DAC's PLL makes 24.576 MHz for 48/96 kHz |
+| PLAY is on GPIO0, not GPIO4 | Hold it during a reset to force USB download mode |
+| USBLC6-2P6, PESD5V0S1BL | Static protection for USB and headphones. Newly picked, not yet agreed |
+
+Firmware must: set the DAC's `HPDETECT_INV` = 1 (the jack switch opens when a
+plug goes in), hold the DAC in reset until 1.8 V is stable, and stop playback
+before the battery side drops under 3.3 V.
+
+Open points:
+
+- No power switch or reset button. If the firmware hangs, only its watchdog or
+  the reset test pad (TP6) can restart it.
+- RT1 has to touch the battery, so its spot depends on layout.
+- Someone experienced should review the charging, battery and audio sheets.
+- Part stock and order codes aren't checked yet.
+- The audio circuit has never been built. The first boards are its first test.
 
 ## KiCad board
 
@@ -55,7 +86,7 @@ clearance, 0.2 mm copper to edge. Confirm them with the board house.
 |---|---|
 | `LPS3015` | Placeholder pads. Copy Coilcraft's land pattern |
 | `ESP32-S3-PICO-1` | From the package outline. Check Espressif's land pattern |
-| `RESERVED_*` | Space only: 1.8 V regulator and level shifter not chosen |
+| `RESERVED_*` | Space only. Real footprints for the regulator and level shifters come in layout |
 | CS43131 | QFN-40 (CNZ) used, so either package fits. Check the ground pad size |
 
 ## Enclosure
