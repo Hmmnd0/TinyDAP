@@ -3,39 +3,53 @@
 **Not for manufacture.** This checks that the Rev A parts physically fit
 together. There is no schematic or routing yet, and several parts aren't
 chosen. Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
-(private to its owner).
 
-| | Small and thick | Slim and long |
+![Case with rulers, in millimetres](enclosure/tinydap.png)
+
+| | Now (v2) | First thick version (v1) |
 |---|---|---|
-| Outside size | 37.8 x 34.4 x 16.7 mm | 37.8 x 62.0 x 9.9 mm |
-| Battery | Behind the board | Beside the board |
-| Files | `enclosure/tinydap-compact.step` | `enclosure/tinydap-slim.step` |
+| Case | 36.8 x 30.6 x 17.3 mm | 37.8 x 34.4 x 16.7 mm |
+| Outer volume (W x D x H) | 19.5 cm3 | 21.7 cm3 |
+| Board | 32.45 x 27 x 0.8 mm | 32 x 30 x 0.8 mm |
+| Buttons | 3 right, 2 left | 5 right |
 
-Both use the same 32 x 30 x 0.8 mm board (`kicad/`), the same screen, the
-same buttons and the same battery space (34 x 26 x 6.5 mm, the largest size
-on a 602530T cell datasheet, 400 mAh minimum / 500 mAh nominal).
+A slim 37.8 x 62 x 9.9 mm version was also modelled and not chosen (commit
+`70dab85`). Case size excludes the buttons and the card's edge.
 
-## What it found
+## What sets the size
 
-- **The write-up's ~34 x 29 x 10 mm case (§26) can't hold the parts.** With
-  the battery behind the board, the 5.05 mm headphone jack and 6.5 mm cell
-  alone use 11.6 mm.
-- **The board grew from 32 x 27 to 32 x 30 mm**, to leave room for the
-  screen's flexible tail to fold round the top edge to the back.
+The battery and headphone jack do, not the chips. The battery space is
+34 x 26 x 6.5 mm, the largest size on a 602530T cell datasheet (400 mAh
+minimum / 500 mAh nominal). The case is within about 3 mm of it in width and
+5 mm in depth. Going much smaller needs a smaller battery.
+
+v2 gets smaller by putting the jack under the screen instead of beside it.
+That makes it 0.6 mm thicker.
+
+## Layout and noise
+
+- The buck-boost regulator (U4) is near the bottom edge, about 17 mm centre to
+  centre from the DAC (U2) at the top. In v1 it was right beside the DAC.
+- The ESP32 sits between the card socket and the DAC, so the SD lines can stay
+  short and avoid the DAC.
+- When routing: keep layer 2 an unbroken ground plane.
+
+This is good practice, not proof. Noise can only be judged by measuring a
+real board (Stage 2 and Stage 3).
+
+## Other findings
+
+- **The write-up's ~34 x 29 x 10 mm case (section 26) can't hold the parts.**
 - **An antenna is missing from the BOM.** ESP32-S3-PICO-1 has none built in.
-  Space for a 3.2 x 1.6 mm chip antenna and a no-copper area are reserved,
-  but it sits next to the battery and switches, so expect weak range.
-- **The headphone jack's solder pads had to be trimmed** at the board edge.
-- Parts limited by fit: five 4.6 mm pitch side switches fill the right edge.
+  Space is reserved, but it is beside the DAC and above the battery. Expect
+  weak range, and test for radio noise in the audio.
+- Jack and switch solder pads were trimmed at the board edge.
 
 ## KiCad board
 
-KiCad 10. `kicad-cli pcb drc`: 0 errors, 2 silkscreen warnings, 13
-unconnected ground/VBUS items (nothing is routed). Limits set in the project
-for typical fine-pitch fabrication: 0.1 mm clearance, 0.2 mm copper to edge.
-Confirm them with the chosen board house.
-
-Footprints in `TinyDAP.pretty` were drawn from datasheets, except:
+KiCad 10. `kicad-cli pcb drc`: 0 errors, 2 silkscreen warnings, and 13
+unconnected ground/VBUS items because nothing is routed. Limits: 0.1 mm
+clearance, 0.2 mm copper to edge. Confirm them with the board house.
 
 | Footprint | Status |
 |---|---|
@@ -44,10 +58,10 @@ Footprints in `TinyDAP.pretty` were drawn from datasheets, except:
 | `RESERVED_*` | Space only: 1.8 V regulator and level shifter not chosen |
 | CS43131 | QFN-40 (CNZ) used, so either package fits. Check the ground pad size |
 
-## Still open on the enclosure
+## Enclosure
 
-- Nothing holds the two halves shut yet. Clips or screws follow once a shape
-  is picked.
-- No passives, battery connector or test pads are placed.
-- Wall thickness is at least 0.5 mm by check. Compare that with the printing
-  service's minimum for the chosen material.
+Two halves close with three clips. Nothing has been printed and the clips are
+untested. Thinnest wall is 0.5 mm, so compare that with the printing service's
+minimum before ordering.
+
+Not placed yet: passives, battery leads, test pads.
