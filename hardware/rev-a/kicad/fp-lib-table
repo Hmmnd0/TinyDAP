@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "TinyDAP")(type "KiCad")(uri "${KIPRJMOD}/TinyDAP.pretty")(options "")(descr "TinyDAP Rev A footprints"))
+)

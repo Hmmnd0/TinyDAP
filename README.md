@@ -62,7 +62,7 @@ not yet a frozen production BOM).
 ```
 docs/       Project write-up: design decisions, BOM, and roadmap
 firmware/   ESP-IDF firmware (ESP32-S3) and host-side tests
-hardware/   Schematics and PCB (not started)
+hardware/   Rev A placement study: KiCad board and enclosure models
 ```
 
 - **Design and specification:** [docs/TinyDAP_Project_Writeup.md](docs/TinyDAP_Project_Writeup.md)

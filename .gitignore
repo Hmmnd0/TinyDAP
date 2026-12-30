@@ -6,3 +6,7 @@ sdkconfig
 
 # Local test audio for firmware/stage1 (copyrighted music, never commit)
 firmware/stage1/flash_data/
+
+# KiCad per-user state
+*.kicad_prl
+*-backups/

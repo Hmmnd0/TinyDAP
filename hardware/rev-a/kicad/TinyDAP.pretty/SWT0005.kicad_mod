@@ -1,0 +1,125 @@
+(footprint "SWT0005"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "GCT SWT0005-015516SSA, from the maker's layout; shell pads trimmed at the board edge")
+	(property "Reference" ""
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "6adca57f-41b0-4839-9639-51f4d3e0a768")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "28989dde-a038-4f5f-9dc2-4d483baecedd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2aeb9b0a-a303-4727-af0e-9b59c5f86648")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9407a99c-36da-4d2e-83a1-30bcfbf7f089")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -2.5 2.28)
+		(end 0.05 -2.28)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "0bf0b711-27dd-46c4-b755-fc750f5ce2ca")
+	)
+	(fp_rect
+		(start -1.95 1.975)
+		(end 0 -1.975)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "f8d12956-78df-44fa-80fa-125102a81865")
+	)
+	(pad "1" smd rect
+		(at -1.9 1.325)
+		(size 1.1 0.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "e21f8e02-f564-416f-aaff-78c103e10c48")
+	)
+	(pad "2" smd rect
+		(at -1.9 -1.325)
+		(size 1.1 0.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "45056e10-cfb4-48a9-8968-ef81c6e8b44a")
+	)
+	(pad "SH" smd rect
+		(at -1.85 0)
+		(size 0.6 1.4)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "4ebe6154-66fc-4822-8501-25df8b9c1e11")
+	)
+	(pad "SH" thru_hole circle
+		(at -0.55 -1.85)
+		(size 0.9 0.9)
+		(drill 0.55)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "246a412e-ab42-431d-87bf-15e3386165eb")
+	)
+	(pad "SH" thru_hole circle
+		(at -0.55 1.85)
+		(size 0.9 0.9)
+		(drill 0.55)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "983586ae-1820-498b-94f5-eb7b4e4f3096")
+	)
+	(pad "SH" smd rect
+		(at -0.465 -1.725)
+		(size 1.03 1.15)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "19f18a1b-df87-4fdf-ac0d-64c927045ebc")
+	)
+	(pad "SH" smd rect
+		(at -0.465 1.725)
+		(size 1.03 1.15)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(thermal_bridge_angle 45)
+		(uuid "a691e4e4-687e-4889-8687-1af368c147bc")
+	)
+	(embedded_fonts no)
+)
