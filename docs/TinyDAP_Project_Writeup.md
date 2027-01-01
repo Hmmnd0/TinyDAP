@@ -6,7 +6,7 @@
 schematic and 6-layer board are drawn and routed but not reviewed
 ([hardware/rev-a](../hardware/rev-a/README.md)).
 Measurements: [Stage0_Findings.md](Stage0_Findings.md)\
-**Revision:** v15, 2027-01-01 (see Revision history at the end)\
+**Revision:** v16, 2027-01-01 (see Revision history at the end)\
 **Primary goal:** Build a very small battery-powered digital audio
 player capable of true local lossless playback from microSD, with a
 monochrome OLED, physical controls, high-quality wired headphone output,
@@ -1667,8 +1667,8 @@ Suggested test pads:
 Earlier estimates evolved as the display dimensions became clearer.
 
 The original \~34 × 29 × 10 mm case can't hold the parts. The current
-Rev A model is a **32.45 × 27 mm PCB** in a **36.8 × 30.6 × 17.3 mm**
-case, probably about 1 mm thicker once there is room for battery wires.
+Rev A model is a **32.45 × 27 mm PCB** in a **36.8 × 30.6 × 18.3 mm**
+case.
 
 The 0.96-inch OLED glass is one of the major footprint constraints, at
 roughly 26--27 mm wide.
@@ -1923,6 +1923,10 @@ is the main cost.
 
 ## Revision history
 
+-   **v16 (2027-01-01):** Factory files, parts stock and a cost estimate
+    added (hardware/rev-a/fab). The 22.5792 MHz crystal has no supplier
+    yet. Case is 1 mm thicker, with a reset pinhole and an insulating
+    sheet over the battery (§26).
 -   **v15 (2027-01-01):** Rev A is six layers, not four, with vias in pads
     (§25). The board is fully routed but not reviewed. ESP32 pins
     were reassigned to make it route, so Rev A has its own pin map.

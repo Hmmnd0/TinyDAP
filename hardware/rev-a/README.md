@@ -2,14 +2,17 @@
 
 **Not for manufacture.** The schematic is drawn and the 6-layer board is fully
 routed and matches it. Nobody experienced has reviewed it yet: see
-[REVIEW.md](REVIEW.md). The case is not updated for this board yet. Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
+[REVIEW.md](REVIEW.md). Factory files, parts stock and cost:
+[fab](fab/README.md). Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
 
 ![Case with rulers, in millimetres](enclosure/tinydap.png)
 
-| | Now (v2) | First thick version (v1) |
+![Cut through the case](enclosure/inside.png)
+
+| | Now (v3) | First thick version (v1) |
 |---|---|---|
-| Case | 36.8 x 30.6 x 17.3 mm | 37.8 x 34.4 x 16.7 mm |
-| Outer volume (W x D x H) | 19.5 cm3 | 21.7 cm3 |
+| Case | 36.8 x 30.6 x 18.3 mm | 37.8 x 34.4 x 16.7 mm |
+| Outer volume (W x D x H) | 20.6 cm3 | 21.7 cm3 |
 | Board | 32.45 x 27 x 0.8 mm | 32 x 30 x 0.8 mm |
 | Buttons | 3 right, 2 left | 5 right |
 
@@ -29,8 +32,9 @@ The battery and headphone jack do, not the chips. The battery space is
 minimum / 500 mAh nominal). The case is within about 3 mm of it in width and
 5 mm in depth. Going much smaller needs a smaller battery.
 
-v2 gets smaller by putting the jack under the screen instead of beside it.
-That makes it 0.6 mm thicker.
+v2 got smaller by putting the jack under the screen instead of beside it. v3 is
+1 mm thicker than v2, because the finished board has parts on its back, above the
+battery.
 
 ## Layout and noise
 
@@ -85,11 +89,10 @@ Open points:
   estimate.
 - Check that waking with PLAY held never lands in USB download mode, since they
   share GPIO0.
-- The case needs a pinhole for SW6, SW1's button moved up 0.2 mm, about 1 mm
-  more height, and insulation over the parts on the back.
 - RT1 has to touch the battery. Check its spot against the real cell.
 - Someone experienced should review the charging, battery and audio sheets.
-- Part stock and order codes aren't checked yet.
+- The crystal Y1 has no supplier yet, and the buttons are pre-order at JLCPCB:
+  [fab](fab/README.md).
 - The audio circuit has never been built. The first boards are its first test.
 
 ## KiCad board
@@ -103,7 +106,15 @@ Some vias sit inside part pads, so the factory must fill and cap them.
 
 ## Enclosure
 
-Two halves close with three clips. Nothing has been printed and the clips are
-untested. Thinnest wall is 0.5 mm, so compare that with the printing service's
+Two halves close with three clips. v3 fits the real part positions: 2.15 mm
+between battery and board, a 0.15 mm insulating sheet on the battery, and a
+1.3 mm pinhole by the jack for the reset button. The model shows no overlaps, and
+the sheet is 0.43 mm from the nearest part (the reset button).
+
+The battery's wires must fit in that same gap, and a pouch cell can swell with
+age. Have someone qualified check the battery fit.
+
+Nothing has been printed and the clips are untested. Files: `case-front.stl`,
+`case-back.stl` and `tinydap.step`, which is the full model with its parts. Thinnest wall is 0.5 mm, so compare that with the printing service's
 minimum before ordering.
 

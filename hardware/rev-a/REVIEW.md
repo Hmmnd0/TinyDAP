@@ -54,7 +54,8 @@ listed. Vias under 0.45 mm cost extra, so these avoid that. Resin-filled vias
 are described as free on boards with 6 or more layers. The public quote page
 accepts 6 layers, 0.8 mm, black, ENIG and filled vias together: $81.90 to $118.48
 for 5 bare boards on 2027-01-01, plus $25.54 shipping. The range depends on how
-the vias are priced. Parts and assembly are not priced. No files were uploaded.
+the vias are priced. Parts, assembly and
+panel: [fab](fab/README.md). No files were uploaded.
 When ordering, ask for filled and capped vias.
 
 - https://jlcpcb.com/capabilities/pcb-capabilities
