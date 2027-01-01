@@ -1,6 +1,6 @@
 #include "sdcard.h"
 
-#include "board_devkitc.h"
+#include "board.h"
 #include "driver/sdmmc_host.h"
 #include "esp_log.h"
 #include "esp_vfs_fat.h"

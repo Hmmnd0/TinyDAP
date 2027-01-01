@@ -1,6 +1,6 @@
 #include "oled.h"
 
-#include "board_devkitc.h"
+#include "board.h"
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_check.h"

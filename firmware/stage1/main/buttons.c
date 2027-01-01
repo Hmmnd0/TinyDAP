@@ -1,6 +1,6 @@
 #include "buttons.h"
 
-#include "board_devkitc.h"
+#include "board.h"
 #include "driver/gpio.h"
 
 /* Cheap tactile switches chatter for tens of ms on both press and release,

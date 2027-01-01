@@ -9,3 +9,7 @@ set(MUSIC_DIR ${CMAKE_CURRENT_LIST_DIR}/../flash_data)
 if(EXISTS ${MUSIC_DIR})
     fatfs_create_rawflash_image(music ${MUSIC_DIR} FLASH_IN_PROJECT PRESERVE_TIME)
 endif()
+
+if(TINYDAP_BOARD STREQUAL "reva")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE TINYDAP_BOARD_REVA)
+endif()

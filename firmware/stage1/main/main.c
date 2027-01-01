@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "board_devkitc.h"
+#include "board.h"
 #include "buttons.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"

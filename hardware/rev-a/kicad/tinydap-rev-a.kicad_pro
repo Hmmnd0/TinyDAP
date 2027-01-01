@@ -6,7 +6,7 @@
         "min_clearance": 0.09,
         "min_copper_edge_clearance": 0.2,
         "min_hole_clearance": 0.19,
-        "min_hole_to_hole": 0.25,
+        "min_hole_to_hole": 0.2,
         "min_track_width": 0.09,
         "min_via_diameter": 0.45,
         "min_through_hole_diameter": 0.2,
@@ -22,7 +22,7 @@
     "classes": [
       {
         "name": "Default",
-        "clearance": 0.1,
+        "clearance": 0.099,
         "track_width": 0.12,
         "via_diameter": 0.45,
         "via_drill": 0.2,

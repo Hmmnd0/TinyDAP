@@ -3,10 +3,10 @@
 ## Project Design, Prototype Plan, Firmware Architecture, and PCB Roadmap
 
 **Status:** The Stage 1 breadboard plays music. The Rev A production
-schematic is drawn but not reviewed or laid out
+schematic and 6-layer board are drawn and routed but not reviewed
 ([hardware/rev-a](../hardware/rev-a/README.md)).
 Measurements: [Stage0_Findings.md](Stage0_Findings.md)\
-**Revision:** v14, 2026-12-30 (see Revision history at the end)\
+**Revision:** v15, 2027-01-01 (see Revision history at the end)\
 **Primary goal:** Build a very small battery-powered digital audio
 player capable of true local lossless playback from microSD, with a
 monochrome OLED, physical controls, high-quality wired headphone output,
@@ -30,7 +30,7 @@ The core design goals are:
 -   USB-C charging/programming/file-management capability
 -   Wi-Fi and Bluetooth LE capability through the ESP32-S3
 -   Small LiPo battery
--   Eventually a custom four-layer PCB
+-   Eventually a custom six-layer PCB
 -   Firmware that can decode audio continuously while reading from
     storage and feeding an audio output
 -   Architecture that can later support a second digital audio
@@ -1612,16 +1612,21 @@ ESP32 PCM/I2S
 
 ## 25. PCB layout strategy
 
-Target a **four-layer PCB**.
-
-Suggested stack:
+Rev A is a **six-layer PCB**, 32.45 x 27 x 0.8 mm, black. Four layers was
+the original target, but it would not route at this size.
 
 ``` text
-L1 — components + high-speed/local signals
+L1 — components + local signals
 L2 — uninterrupted ground plane
-L3 — power + slow signals
-L4 — components + remaining signals
+L3 — signals
+L4 — 3.3 V plane + a few signals
+L5 — uninterrupted ground plane
+L6 — components + remaining signals
 ```
+
+Vias are allowed inside part pads, which means the factory must fill and
+cap them. The layout is unreviewed:
+[REVIEW.md](../hardware/rev-a/REVIEW.md).
 
 Important layout principles:
 
@@ -1803,7 +1808,7 @@ is rock solid, the hardware can be condensed confidently.
 -   USB-C
 -   Physical buttons
 -   LiPo power
--   Four-layer final PCB
+-   Six-layer final PCB, black
 -   Wired only, no antenna, in Rev A
 -   Hold PLAY for power-off, a pinhole reset button, and SD card power
     cut when off (TPS22919)
@@ -1918,6 +1923,9 @@ is the main cost.
 
 ## Revision history
 
+-   **v15 (2027-01-01):** Rev A is six layers, not four, with vias in pads
+    (§25). The board is fully routed but not reviewed. ESP32 pins
+    were reassigned to make it route, so Rev A has its own pin map.
 -   **v14 (2026-12-30):** Power control decided (§30): hold PLAY for off
     (deep sleep), pinhole reset button, and a TPS22919 that cuts SD card
     power when off.

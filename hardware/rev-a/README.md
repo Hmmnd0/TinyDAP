@@ -1,8 +1,8 @@
 # Rev A board and enclosure
 
-**Not for manufacture.** The first full schematic is drawn. The board is
-still only a placement study: nothing is routed, and it doesn't match the
-schematic yet. Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
+**Not for manufacture.** The schematic is drawn and the 6-layer board is fully
+routed and matches it. Nobody experienced has reviewed it yet: see
+[REVIEW.md](REVIEW.md). The case is not updated for this board yet. Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
 
 ![Case with rulers, in millimetres](enclosure/tinydap.png)
 
@@ -15,6 +15,12 @@ schematic yet. Live 3D model: https://claude.ai/artifact/3hHoKdxmkr6GLL7wT1nHj3
 
 A slim 37.8 x 62 x 9.9 mm version was also modelled and not chosen (commit
 `70dab85`). Case size excludes the buttons and the card's edge.
+
+![Front of the board](kicad/board-top.png)
+![Back of the board](kicad/board-bottom.png)
+![Traces](kicad/board-traces.png)
+
+Grey pads are parts without a 3D model, not missing parts.
 
 ## What sets the size
 
@@ -30,9 +36,11 @@ That makes it 0.6 mm thicker.
 
 - The buck-boost regulator (U4) is near the bottom edge, about 17 mm centre to
   centre from the DAC (U2) at the top. In v1 it was right beside the DAC.
-- The ESP32 sits between the card socket and the DAC, so the SD lines can stay
-  short and avoid the DAC.
-- When routing: keep layer 2 an unbroken ground plane.
+- The ESP32 sits between the card socket and the DAC, so the SD lines stay away
+  from the DAC's analog side.
+- Six layers, two of them unbroken ground. Four layers would not route at this
+  size: the vias between the ESP32 and the DAC did not fit.
+- Clocks and data are kept away from the DAC's filter and headphone traces.
 
 This is good practice, not proof. Noise can only be judged by measuring a
 real board.
@@ -40,8 +48,7 @@ real board.
 ## Other findings
 
 - **The write-up's ~34 x 29 x 10 mm case (section 26) can't hold the parts.**
-- No antenna: Rev A is wired only. The board file still shows the old antenna
-  space; it goes away in layout.
+- No antenna: Rev A is wired only.
 - Jack and switch solder pads were trimmed at the board edge.
 
 ## Schematic
@@ -64,7 +71,8 @@ in KiCad.
 | Hold PLAY about 2 s for off, press to wake | No extra space. Off means deep sleep, so a small drain remains |
 | Pinhole reset button SW6 | Restarts a frozen player. Same part as the other buttons |
 | TPS22919 cuts SD card power when off | An idle card can keep drawing power. Its pull-ups are cut too |
-| USBLC6-2P6, PESD5V0S1BL | Static protection for USB and headphones. Newly picked, not yet agreed |
+| USBLC6-2P6, PESD5V0S1BL | Static protection for USB and headphones. On the board. Not yet confirmed by the owner |
+| ESP32 pins differ from the breadboard | Chosen so the board could be routed. Map: `firmware/stage1/main/board_reva.h` |
 
 Firmware must: set the DAC's `HPDETECT_INV` = 1 (the jack switch opens when a
 plug goes in), hold the DAC in reset until 1.8 V is stable, and stop playback
@@ -77,24 +85,21 @@ Open points:
   estimate.
 - Check that waking with PLAY held never lands in USB download mode, since they
   share GPIO0.
-- SW6 and its pinhole aren't in the board or case model yet.
-- RT1 has to touch the battery, so its spot depends on layout.
+- The case needs a pinhole for SW6, SW1's button moved up 0.2 mm, about 1 mm
+  more height, and insulation over the parts on the back.
+- RT1 has to touch the battery. Check its spot against the real cell.
 - Someone experienced should review the charging, battery and audio sheets.
 - Part stock and order codes aren't checked yet.
 - The audio circuit has never been built. The first boards are its first test.
 
 ## KiCad board
 
-KiCad 10. `kicad-cli pcb drc`: 0 errors, 2 silkscreen warnings, and 13
-unconnected ground/VBUS items because nothing is routed. Limits: 0.1 mm
-clearance, 0.2 mm copper to edge. Confirm them with the board house.
+KiCad 10, 32.45 x 27 x 0.8 mm, 6 layers, black. 0 shorts, 0 missing connections
+and 0 differences from the schematic. What was checked, what is left in the
+report, and what needs an expert: [REVIEW.md](REVIEW.md). How it was routed:
+[layout-tools](layout-tools/README.md).
 
-| Footprint | Status |
-|---|---|
-| `LPS3015` | Placeholder pads. Copy Coilcraft's land pattern |
-| `ESP32-S3-PICO-1` | From the package outline. Check Espressif's land pattern |
-| `RESERVED_*` | Space only. Real footprints for the regulator and level shifters come in layout |
-| CS43131 | QFN-40 (CNZ) used, so either package fits. Check the ground pad size |
+Some vias sit inside part pads, so the factory must fill and cap them.
 
 ## Enclosure
 
@@ -102,4 +107,3 @@ Two halves close with three clips. Nothing has been printed and the clips are
 untested. Thinnest wall is 0.5 mm, so compare that with the printing service's
 minimum before ordering.
 
-Not placed yet: passives, battery leads, test pads.

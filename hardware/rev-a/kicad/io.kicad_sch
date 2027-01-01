@@ -1146,7 +1146,7 @@
 (hide yes))
 (pin "1" (uuid "65ecb4e3-9490-5c39-8a56-78dd543b7e86"))
 (instances (project "tinydap-rev-a" (path "/6e63d648-3d57-5b76-95ef-325cdb7533a1/7be1b0cc-806a-53cf-a1cc-47e6660abe3d" (reference "#PWRI10") (unit 1)))))
-(symbol (lib_id "Connector:TestPoint") (at 372.11 129.54 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9f95f6b6-3154-5b76-b0e5-5c42b25ac0e3")
+(symbol (lib_id "Connector:TestPoint") (at 372.11 129.54 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "9f95f6b6-3154-5b76-b0e5-5c42b25ac0e3")
 (property "Reference" "TP13" (at 374.61 125.94 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Value" "SD_3V3" (at 374.61 128.14 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm" (at 372.11 129.54 0) (effects (font (size 1.27 1.27)))

@@ -99,7 +99,7 @@ class Sheet:
     def inst(s, lib, ref, val, x, y, fp="", mpn="", rx=0, ry=0, vx=0, vy=0, just="", rot=0, pins=(), dnp=False):
         s.count = getattr(s, "count", 0) + (not ref.startswith("#")); s.used.add(lib); hid = ref.startswith("#")
         j = f" (justify {just})" if just else ""
-        t = f'(symbol (lib_id "{lib}") (at {x:.2f} {y:.2f} {rot}) (unit 1) (exclude_from_sim no) (in_bom {"no" if hid else "yes"}) (on_board yes) (dnp {"yes" if dnp else "no"}) (uuid "{uid(ref+"sym")}")\n'
+        t = f'(symbol (lib_id "{lib}") (at {x:.2f} {y:.2f} {rot}) (unit 1) (exclude_from_sim no) (in_bom {"no" if hid or ref[:2] in ("TP","NT") else "yes"}) (on_board yes) (dnp {"yes" if dnp else "no"}) (uuid "{uid(ref+"sym")}")\n'
         t += f'(property "Reference" "{ref}" (at {x+rx:.2f} {y+ry:.2f} 0) (effects (font (size 1.27 1.27)){j}){" (hide yes)" if hid else ""})\n'
         t += f'(property "Value" {Q(val)} (at {x+vx:.2f} {y+vy:.2f} 0) (effects (font (size 1.27 1.27)){j}))\n'
         t += f'(property "Footprint" {Q(fp)} (at {x:.2f} {y:.2f} 0) {HID})\n(property "Datasheet" "" (at {x:.2f} {y:.2f} 0) {HID})\n'
@@ -169,10 +169,10 @@ for k,(net) in enumerate(("GND","VBUS","VBAT")): p.flag(net,270+k*24,236)
 for k,(net) in enumerate(("VBUS","SYS","3V3","1V8","GND")): p.tp(f"TP{k+1}",net,300+k*20,190)
 # ===== 2. Processor =====
 m = Sheet("Mcu", "mcu.kicad_sch", "ESP32-S3-PICO-1")
-m.ic("U1","ESP32-S3-PICO-1-N8R8",150,90,{**{k:"3V3" for k in ("2","3","20","46","55","56")},"57":"GND","4":"ESP_EN","5":"BTN_PLAY","6":"SD_D3","7":"I2C_SDA","8":"CHG_STAT2","9":"BAT_SENSE","10":"I2S_BCLK","11":"I2S_WS","12":"I2S_DOUT","13":"SD_D1","14":"OLED_DC","15":"OLED_CS","16":"OLED_MOSI","17":"OLED_SCK","18":"OLED_RES","19":"SD_D2","1":None,
- "21":"BTN_PREV","22":"BTN_NEXT","23":"BTN_VOLUP","24":"BTN_VOLDN","25":"USB_DM","26":"USB_DP","27":"SD_DET","43":"DAC_RESET","44":"SD_CLK_MCU","45":"SD_CMD","47":"SD_D0","48":"SD_PWR_EN","49":"DAC_INT","50":"CHG_STAT1","51":"I2S_DIR","52":"PWR_MODE","37":"AUD_EN","36":"I2C_SCL",
+m.ic("U1","ESP32-S3-PICO-1-N8R8",150,90,{**{k:"3V3" for k in ("2","3","20","46","55","56")},"57":"GND","4":"ESP_EN","5":"BTN_PLAY","6":"SD_PWR_EN","7":"SD_CMD","8":"CHG_STAT2","9":"BTN_VOLDN","10":"SD_D2","11":"BTN_VOLUP","12":"SD_D3","13":"I2C_SCL","14":"I2C_SDA","15":"BAT_SENSE","16":"CHG_STAT1","17":"BTN_NEXT","18":"BTN_PREV","19":"AUD_EN","1":None,
+ "21":"I2S_WS","22":"SD_CLK_MCU","23":"I2S_BCLK","24":"DAC_RESET","25":"USB_DM","26":"USB_DP","27":"OLED_RES","43":"OLED_MOSI","44":"OLED_SCK","45":"SD_DET","47":"SD_D1","48":"SD_D0","49":"DAC_INT","50":"I2S_DOUT","51":"I2S_DIR","52":"PWR_MODE","37":"OLED_DC","36":"OLED_CS",
  **{k:None for k in ("28","29","38","39","40","41","42","30","31","32","33","34","35","53","54")}},"TinyDAP:ESP32-S3-PICO-1")
-m.text("Pins match the breadboard for the SD card, display, I2S and the other four buttons.\nPLAY moved from GPIO4 to GPIO0: hold it during a reset to force USB download mode.\nGPIO45 and GPIO46 must be low at reset. R20 and R9 pull them low.\nNo antenna: LNA_IN is left open and the radio stays off.\nPower off = deep sleep. Hold PLAY to turn off, press PLAY to wake (GPIO0 can wake it).\nBefore sleep: AUD_EN, SD_PWR_EN and PWR_MODE low, display off, all SD pins low or floating.\nTP8 also carries the ESP32 boot log. DAC_INT is open-drain and quiet then.",225,30)
+m.text("Pins differ from the breadboard: they were chosen so the board could be routed.\nThe firmware pin map is board_reva.h.\nPLAY is on GPIO0: hold it during a reset to force USB download mode.\nGPIO45 and GPIO46 must be low at reset. R20 and R9 pull them low.\nNo antenna: LNA_IN is left open and the radio stays off.\nPower off = deep sleep. Hold PLAY to turn off, press PLAY to wake (GPIO0 can wake it).\nBefore sleep: AUD_EN, SD_PWR_EN and PWR_MODE low, display off, all SD pins low or floating.\nTP8 also carries the ESP32 boot log. DAC_INT is open-drain and quiet then.",225,30)
 m.row(30,180,[("C11","22uF 6.3V X5R","3V3","GND","0603"),("C12","1uF","3V3","GND"),("C13","100nF","3V3","GND"),("C14","100nF","3V3","GND"),("C15","100nF","3V3","GND"),("C16","100nF","3V3","GND")])
 m.text("SW6: reset, pressed through a pinhole in the case.",225,196)
 m.ic("SW6","SWT0005-015516SSA",262,214,n(_1="ESP_EN",_2="GND",SH="GND"),"TinyDAP:SWT0005")

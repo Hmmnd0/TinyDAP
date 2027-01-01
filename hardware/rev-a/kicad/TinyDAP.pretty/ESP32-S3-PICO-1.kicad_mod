@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Espressif LGA-56 7x7 mm, 0.4 mm pitch, 4x4 mm ground pad. Pads from the package outline: CHECK against Espressif's land pattern")
+	(descr "Espressif LGA-56 7x7 mm, 0.4 mm pitch, 4x4 mm ground pad. Checked against datasheet v1.2 figure 6-1")
 	(property "Reference" ""
 		(at 0 0 0)
 		(layer "F.SilkS")
